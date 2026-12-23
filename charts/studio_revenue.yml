@@ -1,0 +1,44 @@
+notes: Monthly studio net revenue across catalog and live service sales, after storefront fees and refunds. Uses the transaction history in seeds/raw_transactions.csv.
+queries:
+  monthly_revenue:
+    source: ../seeds/raw_transactions.csv
+    notes: Monthly net revenue retained by the studio, grouped by catalog, live service, and reversal transactions.
+    formats:
+      studio_net_revenue_usd: currency
+    sql: |
+      select
+          cast(date_trunc('month', transaction_at) as date) as activity_month,
+          case
+              when transaction_type in ('iap', 'season_pass') then 'live_service'
+              when transaction_type in ('premium_purchase', 'dlc') then 'catalog'
+              when transaction_type in ('refund', 'chargeback') then 'reversal'
+          end as revenue_stream,
+          round(
+              sum(
+                  case
+                      when transaction_type in ('refund', 'chargeback') then -1
+                      else 1
+                  end
+                  * (gross_amount_usd - platform_fee_usd)
+              ),
+              2
+          ) as studio_net_revenue_usd
+      from raw_transactions
+      where cast(transaction_at as date) between date '2025-08-01' and date '2026-08-05'
+      group by 1, 2
+      order by 1, 2
+charts:
+  studio_revenue_trend:
+    type: line
+    query: monthly_revenue
+    title: Monthly Studio Net Revenue
+    subtitle: Revenue after storefront fees and refunds, by stream
+    x: activity_month
+    y: studio_net_revenue_usd
+    color: revenue_stream
+    field_labels:
+      activity_month: Month
+      studio_net_revenue_usd: Studio net revenue
+      revenue_stream: Revenue stream
+rows:
+  - studio_revenue_trend
