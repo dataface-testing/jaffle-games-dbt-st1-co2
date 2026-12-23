@@ -12,6 +12,12 @@
 # against the connection of the profile named in dbt_project.yml. Declaring
 # any source turns that off, so name every source your boards use.
 #
+sources:
+  game_data:
+    type: csv
+    files:
+      transactions: seeds/raw_transactions.csv
+
 # sources:
 #   # A dbt project — credentials stay in dbt profiles.yml / env vars.
 #   analytics:
@@ -44,3 +50,5 @@
 #
 #   # dbt target override (defaults to DBT_TARGET env var, then profile default)
 #   # target: dev
+
+published_to: "https://staging.dbtcharts.com/st1-03co2/jaffle-games-dbt-st1-co2/"

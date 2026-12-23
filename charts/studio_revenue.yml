@@ -1,7 +1,7 @@
 notes: Monthly studio net revenue across catalog and live service sales, after storefront fees and refunds. Uses the transaction history in seeds/raw_transactions.csv.
 queries:
   monthly_revenue:
-    source: ../seeds/raw_transactions.csv
+    source: game_data
     notes: Monthly net revenue retained by the studio, grouped by catalog, live service, and reversal transactions.
     formats:
       studio_net_revenue_usd: currency
@@ -23,7 +23,7 @@ queries:
               ),
               2
           ) as studio_net_revenue_usd
-      from raw_transactions
+      from transactions
       where cast(transaction_at as date) between date '2025-08-01' and date '2026-08-05'
       group by 1, 2
       order by 1, 2
